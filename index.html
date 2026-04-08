@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE — Luxury Salon & Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE6;
+    --black: #0A0A0A;
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --rose: #D4889A;
+    --rose-dark: #A85F72;
+    --sage: #7A9E87;
+    --charcoal: #1E1E1E;
+    --warm-gray: #3A3530;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    opacity: 0.6;
+  }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    animation: loaderFade 0.6s ease 2.5s forwards;
+  }
+  .loader-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    letter-spacing: 0.3em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+    animation: loaderReveal 2s ease forwards;
+  }
+  .loader-bar {
+    width: 200px; height: 1px;
+    background: var(--warm-gray);
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .loader-bar::after {
+    content: '';
+    display: block;
+    width: 100%; height: 100%;
+    background: var(--gold);
+    transform: translateX(-100%);
+    animation: loaderProgress 2s ease forwards;
+  }
+  @keyframes loaderReveal { to { color: var(--gold); -webkit-text-stroke: 1px transparent; } }
+  @keyframes loaderProgress { to { transform: translateX(0); } }
+  @keyframes loaderFade { to { opacity: 0; pointer-events: none; } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 5%;
+    mix-blend-mode: normal;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    padding: 16px 5%;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold) !important;
+    padding: 10px 22px;
+    border-radius: 2px;
+    opacity: 1 !important;
+    transition: background 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--gold) !important; color: var(--black) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 25px; height: 1px; background: var(--cream); transition: 0.3s; }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(212,136,154,0.06) 0%, transparent 50%),
+                var(--black);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridFloat 20s linear infinite;
+  }
+  @keyframes gridFloat { to { transform: translateY(-60px); } }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 5%;
+    max-width: 900px;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 0.8s ease 3s forwards;
+  }
+  .hero-tag::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+  .hero-h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    line-height: 1.0;
+    font-weight: 900;
+    opacity: 0; animation: fadeUp 0.8s ease 3.2s forwards;
+  }
+  .hero-h1 em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 1rem; color: rgba(245,239,230,0.55);
+    max-width: 480px; line-height: 1.8;
+    margin: 1.8rem 0 2.8rem;
+    opacity: 0; animation: fadeUp 0.8s ease 3.4s forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s ease 3.6s forwards;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--black);
+    padding: 16px 36px;
+    border: none; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(201,168,76,0.3); }
+  .btn-outline {
+    background: transparent;
+    color: var(--cream);
+    padding: 16px 36px;
+    border: 1px solid rgba(245,239,230,0.3);
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    position: absolute; right: 5%; bottom: 10%;
+    display: flex; flex-direction: column; gap: 2rem;
+    opacity: 0; animation: fadeLeft 0.8s ease 3.8s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem; color: var(--gold); line-height: 1;
+  }
+  .stat-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.5; }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 5%;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.4;
+    opacity: 0; animation: fadeUp 1s ease 4s forwards;
+  }
+  .scroll-line { width: 50px; height: 1px; background: var(--cream); animation: scrollAnim 2s ease-in-out infinite; }
+  @keyframes scrollAnim { 0%,100%{width:50px} 50%{width:20px} }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeLeft { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+
+  /* ── SECTION WRAPPER ── */
+  section { padding: 120px 5%; }
+  .section-tag {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before { content: ''; width: 20px; height: 1px; background: var(--gold); }
+  .section-h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem;
+  }
+
+  /* ── AI SKIN ANALYZER (INNOVATION) ── */
+  #ai-analyzer {
+    background: var(--charcoal);
+    position: relative; overflow: hidden;
+  }
+  #ai-analyzer::before {
+    content: 'AI';
+    position: absolute; right: -2%; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 25vw; color: rgba(201,168,76,0.03);
+    line-height: 1; pointer-events: none;
+  }
+  .analyzer-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .analyzer-visual {
+    position: relative;
+  }
+  .scan-frame {
+    width: 100%; aspect-ratio: 3/4;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05), rgba(212,136,154,0.05));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scan-frame video, .scan-frame canvas {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 8px;
+  }
+  .scan-line {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: scanMove 3s ease-in-out infinite;
+    box-shadow: 0 0 20px var(--gold);
+  }
+  @keyframes scanMove { 0%,100%{top:0} 50%{top:100%} }
+  .scan-corners::before, .scan-corners::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--gold); border-style: solid;
+  }
+  .scan-corners::before { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+  .scan-corners::after { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+  .scan-placeholder {
+    text-align: center; padding: 40px;
+    opacity: 0.4;
+  }
+  .scan-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .analyzer-features { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+  .af-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px;
+    background: rgba(201,168,76,0.05);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 4px;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: pointer;
+  }
+  .af-item:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .af-icon { font-size: 1.5rem; }
+  .af-title { font-weight: 500; margin-bottom: 4px; color: var(--gold); font-size: 0.9rem; }
+  .af-desc { font-size: 0.8rem; color: rgba(245,239,230,0.55); line-height: 1.6; }
+  .scan-result {
+    margin-top: 16px; padding: 16px;
+    background: rgba(10,10,10,0.8);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px; display: none;
+  }
+  .result-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .result-bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px; }
+  .result-bar-track { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+  .result-bar-fill { height: 100%; border-radius: 2px; transition: width 1.5s ease; }
+  #startScanBtn {
+    margin-top: 20px; width: 100%;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold); padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; border-radius: 2px;
+    transition: background 0.3s, color 0.3s;
+  }
+  #startScanBtn:hover { background: var(--gold); color: var(--black); }
+
+  /* ── SERVICES ── */
+  #services { background: var(--black); }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    margin-top: 60px;
+    border: 1.5px solid rgba(201,168,76,0.1);
+  }
+  .service-card {
+    background: var(--charcoal);
+    padding: 40px 32px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+    cursor: pointer;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .service-card:hover { background: rgba(201,168,76,0.06); }
+  .service-card:hover::after { opacity: 1; }
+  .service-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; color: rgba(201,168,76,0.12);
+    line-height: 1; margin-bottom: 16px;
+  }
+  .service-icon { font-size: 2rem; margin-bottom: 16px; }
+  .service-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 10px; }
+  .service-desc { font-size: 0.82rem; color: rgba(245,239,230,0.5); line-height: 1.7; margin-bottom: 20px; }
+  .service-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--gold); }
+  .service-arrow {
+    position: absolute; bottom: 32px; right: 32px;
+    font-size: 1.2rem; color: var(--gold); opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .service-card:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+  /* ── AR HAIRSTYLE TRY-ON (INNOVATION) ── */
+  #ar-tryon {
+    background: linear-gradient(180deg, var(--charcoal) 0%, var(--black) 100%);
+    position: relative;
+  }
+  .tryon-container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; margin-top: 60px; }
+  .style-picker { display: flex; flex-direction: column; gap: 12px; }
+  .style-category { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 16px 0 8px; }
+  .styles-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .style-btn {
+    padding: 10px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--cream); font-size: 0.78rem;
+    border-radius: 20px; cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .style-btn:hover, .style-btn.active {
+    background: var(--gold); border-color: var(--gold); color: var(--black);
+  }
+  .color-swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .color-swatch {
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .color-swatch:hover, .color-swatch.active { transform: scale(1.2); border-color: var(--cream); }
+  .tryon-preview {
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center; position: relative;
+    min-height: 500px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .avatar-display { position: relative; display: inline-block; }
+  .avatar-svg { width: 200px; }
+  .hair-overlay {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    transition: all 0.5s ease;
+  }
+  .tryon-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; justify-content: center; }
+  .tryon-tag {
+    display: inline-block; background: rgba(201,168,76,0.15);
+    border: 1px solid var(--gold); color: var(--gold);
+    padding: 6px 14px; border-radius: 2px;
+    font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  /* ── SMART BOOKING ── */
+  #booking {
+    background: var(--charcoal);
+    position: relative; overflow: hidden;
+  }
+  .booking-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; margin-top: 60px; }
+  .booking-form { display: flex; flex-direction: column; gap: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245,239,230,0.5); }
+  .form-input, .form-select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--cream); padding: 14px 16px;
+    border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.3s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--gold); }
+  .form-select option { background: var(--charcoal); }
+  .time-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .time-slot {
+    padding: 10px; text-align: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px; cursor: pointer;
+    font-size: 0.78rem; transition: all 0.2s;
+  }
+  .time-slot:hover, .time-slot.selected { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .time-slot.busy { opacity: 0.3; pointer-events: none; text-decoration: line-through; }
+  .booking-info { display: flex; flex-direction: column; gap: 24px; }
+  .booking-feature {
+    padding: 24px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+  }
+  .bf-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--gold); }
+  .bf-desc { font-size: 0.8rem; color: rgba(245,239,230,0.5); line-height: 1.6; }
+  .waitlist-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(212,136,154,0.15); color: var(--rose);
+    padding: 6px 12px; border-radius: 20px; font-size: 0.72rem;
+    border: 1px solid rgba(212,136,154,0.3);
+    margin-top: 8px;
+  }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rose); animation: pulse 1.5s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── MOOD BOARD / INSPO WALL (INNOVATION) ── */
+  #mood-board {
+    background: var(--black);
+    overflow: hidden;
+  }
+  .mood-intro { max-width: 600px; margin-bottom: 60px; }
+  .mood-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; }
+  .mood-filter {
+    padding: 8px 20px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(245,239,230,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem; letter-spacing: 0.08em;
+    border-radius: 20px; cursor: pointer; transition: all 0.3s;
+  }
+  .mood-filter:hover, .mood-filter.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
+  .mood-masonry {
+    columns: 4; column-gap: 12px;
+  }
+  .mood-card {
+    break-inside: avoid; margin-bottom: 12px;
+    border-radius: 4px; overflow: hidden;
+    position: relative; cursor: pointer;
+    background: var(--charcoal);
+  }
+  .mood-card-inner {
+    padding-top: 120%;
+    position: relative; overflow: hidden;
+  }
+  .mood-card:nth-child(3n+2) .mood-card-inner { padding-top: 80%; }
+  .mood-card:nth-child(5n) .mood-card-inner { padding-top: 140%; }
+  .mood-visual {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    transition: transform 0.6s ease;
+  }
+  .mood-card:hover .mood-visual { transform: scale(1.05); }
+  .mood-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, transparent 50%);
+    opacity: 0; transition: opacity 0.3s;
+    display: flex; align-items: flex-end; padding: 16px;
+  }
+  .mood-card:hover .mood-overlay { opacity: 1; }
+  .mood-tag-inner { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; }
+  .save-btn {
+    position: absolute; top: 12px; right: 12px;
+    width: 32px; height: 32px;
+    background: rgba(10,10,10,0.8);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; transition: all 0.3s;
+    opacity: 0;
+  }
+  .mood-card:hover .save-btn { opacity: 1; }
+  .save-btn:hover { background: var(--gold); border-color: var(--gold); }
+
+  /* ── LOYALTY GAMIFICATION (INNOVATION) ── */
+  #loyalty {
+    background: linear-gradient(135deg, var(--charcoal) 0%, rgba(201,168,76,0.05) 100%);
+    position: relative; overflow: hidden;
+  }
+  .loyalty-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; align-items: center; margin-top: 60px; }
+  .loyalty-card {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(212,136,154,0.05));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px; padding: 40px;
+    position: relative; overflow: hidden;
+  }
+  .loyalty-card::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent 80%, rgba(201,168,76,0.05) 100%);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lc-inner { position: relative; z-index: 1; }
+  .member-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 20px;
+  }
+  .member-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 4px; }
+  .member-tier {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(201,168,76,0.15); color: var(--gold);
+    padding: 4px 12px; border-radius: 20px; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px;
+  }
+  .points-display { margin: 24px 0; }
+  .points-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; color: var(--gold); line-height: 1;
+  }
+  .points-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.5; }
+  .progress-track { background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    width: 0%; transition: width 1.5s ease 0.5s;
+  }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 0.7rem; opacity: 0.5; }
+  .rewards-list { display: flex; flex-direction: column; gap: 16px; }
+  .reward-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px; cursor: pointer; transition: border-color 0.3s;
+  }
+  .reward-item:hover { border-color: rgba(201,168,76,0.3); }
+  .reward-icon { font-size: 1.8rem; }
+  .reward-info { flex: 1; }
+  .reward-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; }
+  .reward-pts { font-size: 0.78rem; color: var(--gold); }
+  .reward-status {
+    font-size: 0.72rem; letter-spacing: 0.1em;
+    padding: 4px 10px; border-radius: 2px;
+  }
+  .reward-status.unlocked { background: rgba(122,158,135,0.2); color: var(--sage); }
+  .reward-status.locked { background: rgba(255,255,255,0.05); color: rgba(245,239,230,0.3); }
+
+  /* ── TESTIMONIALS ── */
+  #reviews { background: var(--black); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 60px; }
+  .review-card {
+    padding: 36px;
+    background: var(--charcoal);
+    border-radius: 4px;
+    position: relative; transition: transform 0.3s;
+  }
+  .review-card:hover { transform: translateY(-6px); }
+  .review-card::before {
+    content: '"';
+    position: absolute; top: 20px; right: 24px;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; color: rgba(201,168,76,0.1);
+    line-height: 1;
+  }
+  .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 16px; }
+  .review-text { font-size: 0.88rem; line-height: 1.8; color: rgba(245,239,230,0.7); margin-bottom: 24px; }
+  .reviewer { display: flex; align-items: center; gap: 12px; }
+  .reviewer-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--gold));
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .reviewer-name { font-size: 0.88rem; font-weight: 500; }
+  .reviewer-tag { font-size: 0.72rem; color: rgba(245,239,230,0.4); }
+  .verified { color: var(--sage); font-size: 0.7rem; }
+
+  /* ── TEAM ── */
+  #team { background: var(--charcoal); }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 60px; }
+  .team-card { position: relative; overflow: hidden; border-radius: 4px; cursor: pointer; }
+  .team-photo {
+    width: 100%; aspect-ratio: 3/4;
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(212,136,154,0.1));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; position: relative; overflow: hidden;
+    transition: transform 0.5s ease;
+  }
+  .team-card:hover .team-photo { transform: scale(1.04); }
+  .team-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 24px;
+    background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, transparent 100%);
+    transform: translateY(40px); transition: transform 0.4s ease;
+  }
+  .team-card:hover .team-info { transform: translateY(0); }
+  .team-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 4px; }
+  .team-role { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; }
+  .team-bio { font-size: 0.78rem; color: rgba(245,239,230,0.6); margin-top: 10px; line-height: 1.6; }
+
+  /* ── CTA STRIP ── */
+  #cta {
+    background: var(--gold);
+    padding: 80px 5%;
+    text-align: center;
+  }
+  #cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    color: var(--black); margin-bottom: 24px;
+  }
+  #cta p { color: rgba(10,10,10,0.6); max-width: 500px; margin: 0 auto 36px; font-size: 1rem; }
+  .btn-dark {
+    background: var(--black); color: var(--gold);
+    padding: 18px 48px; border: none; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-dark:hover { transform: translateY(-3px); box-shadow: 0 15px 50px rgba(0,0,0,0.3); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #050505; padding: 80px 5% 40px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); margin-bottom: 16px; }
+  .footer-desc { font-size: 0.82rem; color: rgba(245,239,230,0.4); line-height: 1.7; max-width: 280px; }
+  .footer-h { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { color: rgba(245,239,230,0.4); text-decoration: none; font-size: 0.82rem; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .footer-bottom p { font-size: 0.75rem; color: rgba(245,239,230,0.3); }
+  .social-row { display: flex; gap: 16px; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; cursor: pointer; transition: border-color 0.3s, background 0.3s;
+    text-decoration: none; color: var(--cream);
+  }
+  .social-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+
+  /* ── NOTIFICATION TOAST ── */
+  #toast {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--charcoal); border: 1px solid var(--gold);
+    color: var(--cream); padding: 16px 24px;
+    border-radius: 4px; font-size: 0.85rem;
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.4s ease; z-index: 1000;
+    max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast strong { color: var(--gold); }
+
+  /* ── MOBILE NAV ── */
+  .mobile-nav {
+    display: none; position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,10,10,0.98);
+    z-index: 99; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2rem;
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--cream); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .mobile-nav a:hover { color: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:1024px){
+    .analyzer-grid, .tryon-container, .booking-layout, .loyalty-grid { grid-template-columns: 1fr; gap: 40px; }
+    .mood-masonry { columns: 3; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+  @media(max-width:768px){
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-stats { display: none; }
+    .mood-masonry { columns: 2; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+  @media(max-width:480px){
+    .mood-masonry { columns: 2; }
+    .time-slots { grid-template-columns: repeat(2,1fr); }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-text">LUMIÈRE</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">LUMIÈRE</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#ai-analyzer">AI Skin</a></li>
+    <li><a href="#ar-tryon">AR Try-On</a></li>
+    <li><a href="#mood-board">Inspo</a></li>
+    <li><a href="#loyalty">Loyalty</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#booking" class="nav-cta">Book Now</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#services" onclick="toggleNav()">Services</a>
+  <a href="#ai-analyzer" onclick="toggleNav()">AI Analysis</a>
+  <a href="#ar-tryon" onclick="toggleNav()">AR Try-On</a>
+  <a href="#booking" onclick="toggleNav()">Book Now</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Est. 2018 · Bangalore's Premium Salon</div>
+    <h1 class="hero-h1">
+      Where<br>
+      <em>Beauty</em><br>
+      Meets Art
+    </h1>
+    <p class="hero-sub">Experience luxury hair, skin & wellness treatments powered by AI skin analysis, AR try-ons, and personalized care rituals.</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn-gold">Book a Session</a>
+      <a href="#ai-analyzer" class="btn-outline">Try AI Skin Scan ✦</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+    <div class="stat"><div class="stat-num">2K+</div><div class="stat-label">Happy Clients</div></div>
+    <div class="stat"><div class="stat-num">12+</div><div class="stat-label">Expert Stylists</div></div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ── AI SKIN ANALYZER ── -->
+<section id="ai-analyzer">
+  <div class="analyzer-grid">
+    <div class="analyzer-left reveal">
+      <div class="section-tag">Innovation #01</div>
+      <h2 class="section-h2">AI Skin<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Analysis</em></h2>
+      <p style="color:rgba(245,239,230,0.55);line-height:1.8;margin-bottom:2rem;font-size:0.9rem;">The world's first in-salon AI system that reads your skin tone, texture, moisture levels & undertones — recommending the perfect treatments and products tailored just for you.</p>
+      <div class="analyzer-features">
+        <div class="af-item">
+          <div class="af-icon">🔬</div>
+          <div><div class="af-title">Deep Skin Profiling</div><div class="af-desc">Analyzes 12+ skin parameters including oiliness, pore size, pigmentation, and elasticity in under 10 seconds.</div></div>
+        </div>
+        <div class="af-item">
+          <div class="af-icon">💊</div>
+          <div><div class="af-title">Smart Product Match</div><div class="af-desc">Cross-references your skin profile with our product catalog and suggests your perfect skincare regime.</div></div>
+        </div>
+        <div class="af-item">
+          <div class="af-icon">📈</div>
+          <div><div class="af-title">Progress Tracking</div><div class="af-desc">Re-scan after each visit to visually track your skin's journey and improvement over time.</div></div>
+        </div>
+        <div class="af-item">
+          <div class="af-icon">🎨</div>
+          <div><div class="af-title">Undertone Detection</div><div class="af-desc">Detects warm, cool, or neutral undertones to recommend the most flattering hair color for you.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="analyzer-visual reveal">
+      <div class="scan-frame scan-corners">
+        <div class="scan-placeholder">
+          <div class="scan-icon">🪞</div>
+          <p style="font-size:0.85rem;color:rgba(245,239,230,0.4);">Click below to run a simulated skin analysis</p>
+        </div>
+        <div class="scan-line"></div>
+      </div>
+      <div class="scan-result" id="scanResult">
+        <div style="font-size:0.8rem;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">✦ Analysis Complete</div>
+        <div class="result-bars">
+          <div><div class="result-bar-label"><span>Hydration</span><span id="v1">0%</span></div><div class="result-bar-track"><div class="result-bar-fill" id="b1" style="width:0%;background:var(--gold)"></div></div></div>
+          <div><div class="result-bar-label"><span>Radiance</span><span id="v2">0%</span></div><div class="result-bar-track"><div class="result-bar-fill" id="b2" style="width:0%;background:var(--rose)"></div></div></div>
+          <div><div class="result-bar-label"><span>Elasticity</span><span id="v3">0%</span></div><div class="result-bar-track"><div class="result-bar-fill" id="b3" style="width:0%;background:var(--sage)"></div></div></div>
+          <div><div class="result-bar-label"><span>Oil Balance</span><span id="v4">0%</span></div><div class="result-bar-track"><div class="result-bar-fill" id="b4" style="width:0%;background:var(--gold-light)"></div></div></div>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:rgba(201,168,76,0.08);border-radius:2px;font-size:0.78rem;color:rgba(245,239,230,0.7);">
+          <strong style="color:var(--gold)">Recommended:</strong> Hydrating Facial + Rose Quartz Massage + Vitamin C Brightening Serum
+        </div>
+      </div>
+      <button id="startScanBtn" onclick="runScan()">▶ Start AI Skin Analysis</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="reveal">
+    <div class="section-tag">Our Offerings</div>
+    <h2 class="section-h2">Signature<br>Services</h2>
+  </div>
+  <div class="services-grid reveal">
+    <div class="service-card" onclick="showToast('Hair service added to your wishlist ✦')">
+      <div class="service-num">01</div>
+      <div class="service-icon">✂️</div>
+      <div class="service-title">Precision Haircuts</div>
+      <div class="service-desc">Expert cuts tailored to your face shape, lifestyle, and desired aesthetic by our master stylists.</div>
+      <div class="service-price">From ₹800</div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card" onclick="showToast('Color service added to your wishlist ✦')">
+      <div class="service-num">02</div>
+      <div class="service-icon">🎨</div>
+      <div class="service-title">Color & Balayage</div>
+      <div class="service-desc">From vibrant fashion colors to natural balayage — we use Wella & Schwarzkopf professional colors.</div>
+      <div class="service-price">From ₹2,500</div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card" onclick="showToast('Skin service added to your wishlist ✦')">
+      <div class="service-num">03</div>
+      <div class="service-icon">✨</div>
+      <div class="service-title">Luxury Facials</div>
+      <div class="service-desc">Gold-infused, hydrating, and anti-aging facials using AI-matched products for your skin type.</div>
+      <div class="service-price">From ₹1,800</div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card" onclick="showToast('Bridal service added to your wishlist ✦')">
+      <div class="service-num">04</div>
+      <div class="service-icon">💍</div>
+      <div class="service-title">Bridal Studio</div>
+      <div class="service-desc">Complete bridal makeover packages with pre-wedding trials, on-day glam, and photoshoot support.</div>
+      <div class="service-price">From ₹12,000</div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card" onclick="showToast('Nail service added to your wishlist ✦')">
+      <div class="service-num">05</div>
+      <div class="service-icon">💅</div>
+      <div class="service-title">Nail Art Studio</div>
+      <div class="service-desc">Gel, acrylic, ombre, chrome — our nail artists create wearable art with 300+ design options.</div>
+      <div class="service-price">From ₹600</div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card" onclick="showToast('Spa service added to your wishlist ✦')">
+      <div class="service-num">06</div>
+      <div class="service-icon">🧖</div>
+      <div class="service-title">Scalp Spa Ritual</div>
+      <div class="service-desc">AI-diagnosed scalp treatment + aromatherapy head massage for hair growth and deep relaxation.</div>
+      <div class="service-price">From ₹1,500</div>
+      <div class="service-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AR HAIRSTYLE TRY-ON ── -->
+<section id="ar-tryon">
+  <div class="reveal">
+    <div class="section-tag">Innovation #02</div>
+    <h2 class="section-h2">Virtual Style<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Try-On</em></h2>
+    <p style="color:rgba(245,239,230,0.55);max-width:560px;line-height:1.8;font-size:0.9rem;">See your new look before you commit. Browse 50+ hairstyles and 30+ color tones — visualized on your face shape using augmented reality. Available in-salon on our smart mirrors or via app.</p>
+  </div>
+  <div class="tryon-container">
+    <div class="style-picker reveal">
+      <div class="tryon-tag">✦ Live AR Preview</div>
+      <div class="style-category">Hair Style</div>
+      <div class="styles-row" id="styleRow">
+        <button class="style-btn active" onclick="selectStyle(this,'bob')">Bob Cut</button>
+        <button class="style-btn" onclick="selectStyle(this,'lob')">Lob</button>
+        <button class="style-btn" onclick="selectStyle(this,'pixie')">Pixie</button>
+        <button class="style-btn" onclick="selectStyle(this,'bangs')">Curtain Bangs</button>
+        <button class="style-btn" onclick="selectStyle(this,'layers')">Long Layers</button>
+        <button class="style-btn" onclick="selectStyle(this,'wolf')">Wolf Cut</button>
+        <button class="style-btn" onclick="selectStyle(this,'buzz')">Shag Cut</button>
+        <button class="style-btn" onclick="selectStyle(this,'curls')">Curly Textured</button>
+      </div>
+      <div class="style-category">Hair Color</div>
+      <div class="color-swatches" id="colorSwatches">
+        <div class="color-swatch active" style="background:#2C1810" onclick="selectColor(this,'#2C1810','Espresso')" title="Espresso"></div>
+        <div class="color-swatch" style="background:#5C3A1E" onclick="selectColor(this,'#5C3A1E','Chestnut')" title="Chestnut"></div>
+        <div class="color-swatch" style="background:#8B5E3C" onclick="selectColor(this,'#8B5E3C','Caramel')" title="Caramel"></div>
+        <div class="color-swatch" style="background:#C9A96E" onclick="selectColor(this,'#C9A96E','Honey')" title="Honey"></div>
+        <div class="color-swatch" style="background:#F0D090" onclick="selectColor(this,'#F0D090','Platinum')" title="Platinum"></div>
+        <div class="color-swatch" style="background:#C04A6A" onclick="selectColor(this,'#C04A6A','Rose')" title="Rose Red"></div>
+        <div class="color-swatch" style="background:#6A4FA0" onclick="selectColor(this,'#6A4FA0','Violet')" title="Violet"></div>
+        <div class="color-swatch" style="background:#2D6E8E" onclick="selectColor(this,'#2D6E8E','Teal')" title="Teal"></div>
+      </div>
+      <div class="style-category">Finish</div>
+      <div class="styles-row">
+        <button class="style-btn active" onclick="activateBtn(this)">Natural</button>
+        <button class="style-btn" onclick="activateBtn(this)">Glossy</button>
+        <button class="style-btn" onclick="activateBtn(this)">Matte</button>
+        <button class="style-btn" onclick="activateBtn(this)">Wavy</button>
+      </div>
+      <div style="margin-top:32px;padding:20px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;">
+        <div style="font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Current Selection</div>
+        <div id="currentStyle" style="font-family:'Playfair Display',serif;font-size:1.1rem;">Bob Cut · Espresso</div>
+        <div style="font-size:0.78rem;color:rgba(245,239,230,0.4);margin-top:4px;" id="stylePrice">Estimated: ₹1,200 – ₹2,000</div>
+      </div>
+      <button class="btn-gold" style="margin-top:20px;width:100%;text-align:center;" onclick="showToast('Style booked for consultation! Our stylist will confirm shortly. ✦')">Book This Look</button>
+    </div>
+    <div class="tryon-preview reveal">
+      <div style="font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;opacity:0.6;">Interactive Preview</div>
+      <div class="avatar-display" style="position:relative;display:inline-block;">
+        <svg viewBox="0 0 220 310" width="220" height="310" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <!-- BODY -->
+          <path d="M50 310 Q50 268 95 256 Q140 268 170 310Z" fill="#1A1A1A"/>
+          <!-- NECK -->
+          <rect x="92" y="216" width="46" height="43" rx="7" fill="#D4A27A"/>
+          <rect x="92" y="216" width="46" height="9" rx="4" fill="rgba(0,0,0,0.08)"/>
+          <!-- FACE -->
+          <ellipse cx="110" cy="162" rx="68" ry="76" fill="#E8C49A"/>
+          <ellipse cx="50" cy="168" rx="16" ry="32" fill="rgba(180,120,60,0.12)"/>
+          <ellipse cx="170" cy="168" rx="16" ry="32" fill="rgba(180,120,60,0.12)"/>
+          <!-- EARS -->
+          <ellipse cx="42" cy="170" rx="10" ry="14" fill="#D4A27A"/>
+          <ellipse cx="178" cy="170" rx="10" ry="14" fill="#D4A27A"/>
+          <ellipse cx="42" cy="170" rx="6" ry="8" fill="#C8956B"/>
+          <ellipse cx="178" cy="170" rx="6" ry="8" fill="#C8956B"/>
+          <!-- CHEEKS -->
+          <ellipse cx="72" cy="186" rx="19" ry="12" fill="rgba(220,130,140,0.22)"/>
+          <ellipse cx="148" cy="186" rx="19" ry="12" fill="rgba(220,130,140,0.22)"/>
+          <!-- EYEBROWS -->
+          <path d="M74 134 Q88 127 102 132" stroke="#4A2C10" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <path d="M118 132 Q132 127 146 134" stroke="#4A2C10" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <!-- LEFT EYE -->
+          <ellipse cx="88" cy="152" rx="14" ry="10" fill="white"/>
+          <ellipse cx="88" cy="153" rx="8" ry="8" fill="#4A2C10"/>
+          <ellipse cx="88" cy="153" rx="4.5" ry="4.5" fill="#140600"/>
+          <ellipse cx="91" cy="150" rx="2.5" ry="2.5" fill="white"/>
+          <path d="M74 147 Q88 139 102 147" stroke="#3C2010" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <line x1="76" y1="149" x2="72" y2="143" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="82" y1="144" x2="80" y2="138" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="88" y1="142" x2="88" y2="136" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="94" y1="144" x2="96" y2="138" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="100" y1="149" x2="104" y2="143" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <!-- RIGHT EYE -->
+          <ellipse cx="132" cy="152" rx="14" ry="10" fill="white"/>
+          <ellipse cx="132" cy="153" rx="8" ry="8" fill="#4A2C10"/>
+          <ellipse cx="132" cy="153" rx="4.5" ry="4.5" fill="#140600"/>
+          <ellipse cx="135" cy="150" rx="2.5" ry="2.5" fill="white"/>
+          <path d="M118 147 Q132 139 146 147" stroke="#3C2010" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <line x1="120" y1="149" x2="116" y2="143" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="126" y1="144" x2="124" y2="138" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="132" y1="142" x2="132" y2="136" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="138" y1="144" x2="140" y2="138" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="144" y1="149" x2="148" y2="143" stroke="#2C1810" stroke-width="1.1" stroke-linecap="round"/>
+          <!-- NOSE -->
+          <path d="M106 162 Q102 180 106 186 Q110 189 114 186 Q118 180 114 162" stroke="#B8825A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="104" cy="186" rx="4.5" ry="3" fill="rgba(160,100,50,0.25)"/>
+          <ellipse cx="116" cy="186" rx="4.5" ry="3" fill="rgba(160,100,50,0.25)"/>
+          <!-- LIPS -->
+          <path d="M90 205 Q100 198 110 200 Q120 198 130 205 Q120 201 110 202 Q100 201 90 205Z" fill="#C06070"/>
+          <path d="M90 205 Q110 219 130 205 Q121 216 110 217 Q99 216 90 205Z" fill="#D4788A"/>
+          <ellipse cx="110" cy="210" rx="10" ry="3" fill="rgba(255,200,210,0.2)"/>
+        </svg>
+        <!-- Hair drawn on canvas overlay -->
+        <canvas id="hairCanvas" style="position:absolute;top:0;left:0;width:220px;height:310px;pointer-events:none;"></canvas>
+      </div>
+      <div class="tryon-actions">
+        <button class="btn-outline" style="padding:10px 20px;font-size:0.75rem;" onclick="showToast('Screenshot saved to your profile! 📸')">📸 Save Look</button>
+        <button class="btn-outline" style="padding:10px 20px;font-size:0.75rem;" onclick="showToast('Look shared via WhatsApp! 💬')">💬 Share</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SMART BOOKING ── -->
+<section id="booking">
+  <div class="reveal">
+    <div class="section-tag">Book Smart</div>
+    <h2 class="section-h2">Reserve Your<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Moment</em></h2>
+  </div>
+  <div class="booking-layout">
+    <div class="booking-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" type="text" placeholder="Priya">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" type="text" placeholder="Sharma">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service</label>
+        <select class="form-select">
+          <option>✂️ Precision Haircut — ₹800+</option>
+          <option>🎨 Color & Balayage — ₹2,500+</option>
+          <option>✨ Luxury Facial — ₹1,800+</option>
+          <option>💍 Bridal Package — ₹12,000+</option>
+          <option>💅 Nail Art Studio — ₹600+</option>
+          <option>🧖 Scalp Spa Ritual — ₹1,500+</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Preferred Stylist</label>
+        <select class="form-select">
+          <option>🌟 Any Available Expert</option>
+          <option>Ananya — Hair Color Specialist</option>
+          <option>Riya — Cut & Style Maestro</option>
+          <option>Meera — Skin & Wellness Guru</option>
+          <option>Kabir — Men's Grooming Expert</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Available Time Slots</label>
+        <div class="time-slots">
+          <div class="time-slot" onclick="selectTime(this)">10:00 AM</div>
+          <div class="time-slot busy">11:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">12:00 PM</div>
+          <div class="time-slot busy">1:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">2:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">3:00 PM</div>
+          <div class="time-slot busy">4:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">5:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">6:00 PM</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Special Requests (optional)</label>
+        <input class="form-input" type="text" placeholder="Sensitive scalp, allergies, reference photo link...">
+      </div>
+      <button class="btn-gold" style="width:100%;padding:18px;" onclick="showToast('✦ Booking confirmed! Check your WhatsApp for details.')">Confirm Booking — Instant Confirmation</button>
+    </div>
+    <div class="booking-info reveal">
+      <div class="booking-feature">
+        <div class="bf-title">⚡ Instant Smart Scheduling</div>
+        <div class="bf-desc">Our AI automatically assigns the best available stylist matching your service type, skill match, and chair availability — zero waiting on calls.</div>
+      </div>
+      <div class="booking-feature">
+        <div class="bf-title">🔔 Smart Reminders</div>
+        <div class="bf-desc">Get automated WhatsApp + SMS reminders 24hrs and 1hr before your appointment. One-tap rescheduling if plans change.</div>
+      </div>
+      <div class="booking-feature">
+        <div class="bf-title">📋 Digital Intake Form</div>
+        <div class="bf-desc">Fill in your skin/hair profile once — it's saved to your profile so stylists come prepared every visit.</div>
+        <div class="waitlist-badge"><div class="pulse-dot"></div>3 people on waitlist for today</div>
+      </div>
+      <div class="booking-feature">
+        <div class="bf-title">🎁 Loyalty Points Applied</div>
+        <div class="bf-desc">Earn 10 points per ₹100 spent, automatically credited at checkout. Redeem for free services and upgrades.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MOOD BOARD ── -->
+<section id="mood-board">
+  <div class="mood-intro reveal">
+    <div class="section-tag">Innovation #03</div>
+    <h2 class="section-h2">Style<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Inspo Wall</em></h2>
+    <p style="color:rgba(245,239,230,0.55);line-height:1.8;font-size:0.9rem;">Browse, save, and share looks curated by our stylists. Build your own mood board and bring it to your appointment — no more struggling to explain what you want.</p>
+  </div>
+  <div class="mood-filters reveal">
+    <button class="mood-filter active" onclick="filterMood(this,'all')">All</button>
+    <button class="mood-filter" onclick="filterMood(this,'cuts')">Cuts</button>
+    <button class="mood-filter" onclick="filterMood(this,'color')">Color</button>
+    <button class="mood-filter" onclick="filterMood(this,'bridal')">Bridal</button>
+    <button class="mood-filter" onclick="filterMood(this,'nails')">Nails</button>
+    <button class="mood-filter" onclick="filterMood(this,'skin')">Skin</button>
+  </div>
+  <div class="mood-masonry reveal" id="moodGrid">
+    <!-- Cards generated by JS -->
+  </div>
+</section>
+
+<!-- ── LOYALTY ── -->
+<section id="loyalty">
+  <div class="reveal">
+    <div class="section-tag">Innovation #04</div>
+    <h2 class="section-h2">Lumière<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Rewards</em></h2>
+    <p style="color:rgba(245,239,230,0.55);max-width:500px;line-height:1.8;font-size:0.9rem;">The industry's most advanced salon loyalty program — gamified tiers, instant redemptions, and surprise rewards that make every visit feel like an occasion.</p>
+  </div>
+  <div class="loyalty-grid">
+    <div class="loyalty-card reveal">
+      <div class="lc-inner">
+        <div class="member-avatar">👑</div>
+        <div class="member-name">Priya Sharma</div>
+        <div class="member-tier">✦ Gold Member</div>
+        <div class="points-display">
+          <div class="points-num" id="pointsCount">0</div>
+          <div class="points-label">Lumière Points</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-labels"><span>Gold</span><span>2,400 pts to Platinum</span></div>
+        <div style="margin-top:24px;font-size:0.78rem;color:rgba(245,239,230,0.5);">
+          🔥 <strong style="color:var(--gold)">3-visit streak</strong> — you're on fire! +50 bonus points
+        </div>
+      </div>
+    </div>
+    <div class="rewards-list reveal">
+      <div class="reward-item">
+        <div class="reward-icon">💆</div>
+        <div class="reward-info">
+          <div class="reward-title">Free Head Massage</div>
+          <div class="reward-pts">500 Points</div>
+        </div>
+        <div class="reward-status unlocked">Unlocked</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">✨</div>
+        <div class="reward-info">
+          <div class="reward-title">Complimentary Express Facial</div>
+          <div class="reward-pts">1,200 Points</div>
+        </div>
+        <div class="reward-status unlocked">Unlocked</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">🎨</div>
+        <div class="reward-info">
+          <div class="reward-title">50% Off Full Color Service</div>
+          <div class="reward-pts">2,000 Points</div>
+        </div>
+        <div class="reward-status locked">1,400 pts away</div>
+      </div>
+      <div class="reward-item">
+        <div class="reward-icon">👑</div>
+        <div class="reward-info">
+          <div class="reward-title">Platinum Member — VIP Lounge Access</div>
+          <div class="reward-pts">5,000 Points</div>
+        </div>
+        <div class="reward-status locked">Locked</div>
+      </div>
+      <button class="btn-gold" style="width:100%;margin-top:8px;" onclick="showToast('✦ Free head massage redeemed! Valid for 30 days.')">Redeem 500 pts → Free Massage</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── REVIEWS ── -->
+<section id="reviews" style="background:var(--charcoal)">
+  <div class="reveal">
+    <div class="section-tag">Client Love</div>
+    <h2 class="section-h2">What Our Clients<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Are Saying</em></h2>
+  </div>
+  <div class="reviews-grid reveal">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">The AI skin analysis was mind-blowing. It detected that I had dehydration under my oily skin that no other salon had ever noticed. My skin has never looked better!</div>
+      <div class="reviewer">
+        <div class="reviewer-avatar">😍</div>
+        <div><div class="reviewer-name">Sneha R. <span class="verified">✓ Verified</span></div><div class="reviewer-tag">Luxury Facial Client</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">I tried the AR hair try-on and picked a wolf cut I would never have dared to try otherwise. Ananya executed it perfectly. I'm obsessed with my hair now!</div>
+      <div class="reviewer">
+        <div class="reviewer-avatar">💇</div>
+        <div><div class="reviewer-name">Aishwarya M. <span class="verified">✓ Verified</span></div><div class="reviewer-tag">Wolf Cut + Balayage</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">The loyalty program is genuinely the best I've seen at any salon. I earned enough points in 3 visits to get a free facial. Booked entirely online in 2 minutes!</div>
+      <div class="reviewer">
+        <div class="reviewer-avatar">🌟</div>
+        <div><div class="reviewer-name">Kavitha P. <span class="verified">✓ Verified</span></div><div class="reviewer-tag">Gold Member</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TEAM ── -->
+<section id="team">
+  <div class="reveal">
+    <div class="section-tag">Meet the Artists</div>
+    <h2 class="section-h2">Our Expert<br><em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--gold)">Stylists</em></h2>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="team-photo" style="background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(212,136,154,0.1))">👩‍🎨</div>
+      <div class="team-info">
+        <div class="team-name">Ananya Rao</div>
+        <div class="team-role">Color Specialist</div>
+        <div class="team-bio">8 years · Balayage, Highlights & Creative Color. Trained in Paris. Wella Certified Master.</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-photo" style="background:linear-gradient(135deg,rgba(122,158,135,0.15),rgba(201,168,76,0.1))">💇‍♀️</div>
+      <div class="team-info">
+        <div class="team-name">Riya Menon</div>
+        <div class="team-role">Cut & Style Maestro</div>
+        <div class="team-bio">6 years · Precision cuts, Bob specialist, Vidal Sassoon certified technique.</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-photo" style="background:linear-gradient(135deg,rgba(212,136,154,0.15),rgba(122,158,135,0.1))">🧖‍♀️</div>
+      <div class="team-info">
+        <div class="team-name">Meera Singh</div>
+        <div class="team-role">Skin & Wellness Guru</div>
+        <div class="team-bio">10 years · AI skin analysis expert, facials, ayurvedic treatments & aromatherapy.</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-photo" style="background:linear-gradient(135deg,rgba(201,168,76,0.1),rgba(44,24,16,0.3))">💈</div>
+      <div class="team-info">
+        <div class="team-name">Kabir Nair</div>
+        <div class="team-role">Men's Grooming Expert</div>
+        <div class="team-bio">5 years · Modern fades, beard styling, scalp treatments & men's spa rituals.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section id="cta">
+  <h2>Ready for Your<br><em>Transformation?</em></h2>
+  <p>Experience the future of beauty care — book your AI-powered session today and walk out a new you.</p>
+  <a href="#booking" class="btn-dark">Book Your Session →</a>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">LUMIÈRE</div>
+      <div class="footer-desc">Bangalore's most innovative salon experience — where cutting-edge technology meets artful beauty care.</div>
+      <div class="social-row" style="margin-top:24px;">
+        <a class="social-btn" onclick="showToast('Instagram: @lumieresalon')">📸</a>
+        <a class="social-btn" onclick="showToast('WhatsApp: +91 98765 43210')">💬</a>
+        <a class="social-btn" onclick="showToast('YouTube: Lumière Tutorials')">▶</a>
+        <a class="social-btn" onclick="showToast('Google: 4.9★ — See our reviews')">⭐</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-h">Services</div>
+      <ul class="footer-links">
+        <li><a href="#">Hair Services</a></li>
+        <li><a href="#">Skin & Facials</a></li>
+        <li><a href="#">Nail Studio</a></li>
+        <li><a href="#">Bridal Packages</a></li>
+        <li><a href="#">Men's Grooming</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-h">Innovation</div>
+      <ul class="footer-links">
+        <li><a href="#">AI Skin Analysis</a></li>
+        <li><a href="#">AR Try-On</a></li>
+        <li><a href="#">Inspo Wall</a></li>
+        <li><a href="#">Smart Booking</a></li>
+        <li><a href="#">Lumière Rewards</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-h">Visit Us</div>
+      <ul class="footer-links">
+        <li><a href="#">📍 12, Indiranagar 100ft Road, Bangalore</a></li>
+        <li><a href="#">📞 +91 98765 43210</a></li>
+        <li><a href="#">✉ <span class="__cf_email__" data-cfemail="543c3138383b143821393d3126312735383b3a7a3d3a">[email&#160;protected]</span></a></li>
+        <li><a href="#">🕐 Mon–Sat: 9AM – 8PM</a></li>
+        <li><a href="#">🕐 Sun: 10AM – 6PM</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Lumière Salon & Studio, Bangalore. All rights reserved.</p>
+    <p style="color:rgba(245,239,230,0.2);">Privacy · Terms · Sitemap</p>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('button, a, .service-card, .mood-card, .team-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.transform = 'translate(-50%,-50%) scale(1)'; });
+});
+
+// ── NAV ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+function toggleNav() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── LOYALTY COUNTER ──
+function animateCount(el, target, duration) {
+  let start = 0; const step = target / (duration/16);
+  const interval = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start).toLocaleString();
+    if(start >= target) clearInterval(interval);
+  }, 16);
+}
+const loyaltyObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      animateCount(document.getElementById('pointsCount'), 3600, 1800);
+      document.getElementById('progressFill').style.width = '60%';
+      loyaltyObs.disconnect();
+    }
+  });
+}, {threshold: 0.3});
+loyaltyObs.observe(document.getElementById('loyalty'));
+
+// ── AI SCAN ──
+function runScan() {
+  const btn = document.getElementById('startScanBtn');
+  btn.textContent = '⏳ Analyzing...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('scanResult').style.display = 'block';
+    const vals = [78, 65, 82, 55];
+    vals.forEach((v, i) => {
+      setTimeout(() => {
+        document.getElementById('b'+(i+1)).style.width = v+'%';
+        document.getElementById('v'+(i+1)).textContent = v+'%';
+      }, i * 300);
+    });
+    btn.textContent = '↺ Re-scan';
+    btn.disabled = false;
+    showToast('✦ Skin analysis complete! Recommended: Hydrating Facial');
+  }, 2800);
+}
+
+// ── AR HAIRSTYLE PREVIEW ──
+let currentHairStyle = 'bob';
+let currentColor = '#2C1810';
+let currentColorName = 'Espresso';
+
+// ── CANVAS HAIR RENDERER ──
+const hairShapes = {
+  bob: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2, h*0.3, w*0.47, h*0.22, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.05,h*0.3); ctx.bezierCurveTo(w*0.02,h*0.45,w*0.05,h*0.58,w*0.14,h*0.60); ctx.lineTo(w*0.22,h*0.57); ctx.bezierCurveTo(w*0.14,h*0.52,w*0.12,h*0.42,w*0.12,h*0.3); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.95,h*0.3); ctx.bezierCurveTo(w*0.98,h*0.45,w*0.95,h*0.58,w*0.86,h*0.60); ctx.lineTo(w*0.78,h*0.57); ctx.bezierCurveTo(w*0.86,h*0.52,w*0.88,h*0.42,w*0.88,h*0.3); ctx.fill();
+    ctx.fillStyle = lightenCanvas(c,30); ctx.beginPath(); ctx.ellipse(w/2,h*0.18,w*0.38,h*0.07,0,0,Math.PI*2); ctx.fill();
+  },
+  lob: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.28,w*0.47,h*0.22,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.04,h*0.28); ctx.bezierCurveTo(w*0.01,h*0.48,w*0.04,h*0.70,w*0.13,h*0.76); ctx.lineTo(w*0.22,h*0.70); ctx.bezierCurveTo(w*0.12,h*0.60,w*0.11,h*0.44,w*0.11,h*0.28); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.96,h*0.28); ctx.bezierCurveTo(w*0.99,h*0.48,w*0.96,h*0.70,w*0.87,h*0.76); ctx.lineTo(w*0.78,h*0.70); ctx.bezierCurveTo(w*0.88,h*0.60,w*0.89,h*0.44,w*0.89,h*0.28); ctx.fill();
+    ctx.fillStyle = lightenCanvas(c,28); ctx.beginPath(); ctx.ellipse(w/2,h*0.17,w*0.37,h*0.07,0,0,Math.PI*2); ctx.fill();
+  },
+  pixie: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.26,w*0.45,h*0.19,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.07,h*0.22); ctx.bezierCurveTo(w*0.04,h*0.30,w*0.06,h*0.38,w*0.14,h*0.40); ctx.lineTo(w*0.20,h*0.37); ctx.bezierCurveTo(w*0.12,h*0.33,w*0.13,h*0.26,w*0.13,h*0.22); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.93,h*0.22); ctx.bezierCurveTo(w*0.96,h*0.30,w*0.94,h*0.38,w*0.86,h*0.40); ctx.lineTo(w*0.80,h*0.37); ctx.bezierCurveTo(w*0.88,h*0.33,w*0.87,h*0.26,w*0.87,h*0.22); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(w/2,h*0.31,w*0.30,h*0.06,0,0,Math.PI); ctx.fill();
+    ctx.fillStyle = lightenCanvas(c,35); ctx.beginPath(); ctx.ellipse(w/2,h*0.16,w*0.32,h*0.06,0,0,Math.PI*2); ctx.fill();
+  },
+  bangs: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.28,w*0.47,h*0.22,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.04,h*0.28); ctx.bezierCurveTo(w*0.01,h*0.52,w*0.04,h*0.76,w*0.13,h*0.82); ctx.lineTo(w*0.21,h*0.76); ctx.bezierCurveTo(w*0.12,h*0.64,w*0.11,h*0.46,w*0.11,h*0.28); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.96,h*0.28); ctx.bezierCurveTo(w*0.99,h*0.52,w*0.96,h*0.76,w*0.87,h*0.82); ctx.lineTo(w*0.79,h*0.76); ctx.bezierCurveTo(w*0.88,h*0.64,w*0.89,h*0.46,w*0.89,h*0.28); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(w*0.22,h*0.29,w*0.56,h*0.09,4); ctx.fill();
+    ctx.fillStyle = lightenCanvas(c,28); ctx.beginPath(); ctx.ellipse(w/2,h*0.165,w*0.38,h*0.065,0,0,Math.PI*2); ctx.fill();
+  },
+  layers: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.28,w*0.48,h*0.22,0,0,Math.PI*2); ctx.fill();
+    [0,1,2].forEach(i => {
+      ctx.fillStyle = `rgba(${hexToRgbStr(c)},${0.95-i*0.12})`;
+      const y = i*h*0.08;
+      ctx.beginPath(); ctx.moveTo(w*0.04,h*0.28+y); ctx.bezierCurveTo(w*0.01,h*0.52+y,w*0.04,h*0.74+y*0.5,w*0.14,h*(0.80+i*0.04)); ctx.lineTo(w*(0.22+i*0.01),h*(0.74+i*0.03)); ctx.bezierCurveTo(w*0.12,h*0.60+y*0.4,w*0.11,h*0.44+y*0.3,w*0.11,h*0.28+y); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(w*0.96,h*0.28+y); ctx.bezierCurveTo(w*0.99,h*0.52+y,w*0.96,h*0.74+y*0.5,w*0.86,h*(0.80+i*0.04)); ctx.lineTo(w*(0.78-i*0.01),h*(0.74+i*0.03)); ctx.bezierCurveTo(w*0.88,h*0.60+y*0.4,w*0.89,h*0.44+y*0.3,w*0.89,h*0.28+y); ctx.fill();
+    });
+    ctx.fillStyle = lightenCanvas(c,26); ctx.beginPath(); ctx.ellipse(w/2,h*0.17,w*0.38,h*0.07,0,0,Math.PI*2); ctx.fill();
+  },
+  wolf: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.27,w*0.49,h*0.23,0,0,Math.PI*2); ctx.fill();
+    for(let i=0;i<4;i++){
+      ctx.fillStyle=`rgba(${hexToRgbStr(c)},${0.95-i*0.1})`;
+      const yb=h*(0.27+i*0.09);
+      ctx.beginPath(); ctx.moveTo(w*(0.04-i*0.005),yb); ctx.bezierCurveTo(w*0.01,yb+h*0.18,w*(0.06+i*0.01),yb+h*0.38,w*(0.14+i*0.015),yb+h*0.42); ctx.lineTo(w*(0.22+i*0.01),yb+h*0.36); ctx.bezierCurveTo(w*0.12,yb+h*0.24,w*(0.10+i*0.005),yb+h*0.12,w*(0.10-i*0.003),yb); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(w*(0.96+i*0.005),yb); ctx.bezierCurveTo(w*0.99,yb+h*0.18,w*(0.94-i*0.01),yb+h*0.38,w*(0.86-i*0.015),yb+h*0.42); ctx.lineTo(w*(0.78-i*0.01),yb+h*0.36); ctx.bezierCurveTo(w*0.88,yb+h*0.24,w*(0.90-i*0.005),yb+h*0.12,w*(0.90+i*0.003),yb); ctx.fill();
+    }
+    ctx.fillStyle=lightenCanvas(c,32); ctx.beginPath(); ctx.ellipse(w/2,h*0.165,w*0.40,h*0.075,0,0,Math.PI*2); ctx.fill();
+  },
+  buzz: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.26,w*0.46,h*0.19,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.06,h*0.24); ctx.bezierCurveTo(w*0.03,h*0.38,w*0.05,h*0.55,w*0.15,h*0.62); ctx.lineTo(w*0.23,h*0.57); ctx.bezierCurveTo(w*0.13,h*0.48,w*0.13,h*0.34,w*0.13,h*0.24); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w*0.94,h*0.24); ctx.bezierCurveTo(w*0.97,h*0.38,w*0.95,h*0.55,w*0.85,h*0.62); ctx.lineTo(w*0.77,h*0.57); ctx.bezierCurveTo(w*0.87,h*0.48,w*0.87,h*0.34,w*0.87,h*0.24); ctx.fill();
+    ctx.fillStyle=lightenCanvas(c,30); ctx.beginPath(); ctx.ellipse(w/2,h*0.16,w*0.34,h*0.06,0,0,Math.PI*2); ctx.fill();
+  },
+  curls: (ctx, c, w, h) => {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(w/2,h*0.26,w*0.52,h*0.26,0,0,Math.PI*2); ctx.fill();
+    [[0.08,0.42,0.10,0.14],[0.08,0.56,0.09,0.13],[0.10,0.68,0.08,0.11],
+     [0.92,0.42,0.10,0.14],[0.92,0.56,0.09,0.13],[0.90,0.68,0.08,0.11],
+     [0.18,0.74,0.07,0.10],[0.82,0.74,0.07,0.10]].forEach(([cx,cy,rx,ry])=>{
+      ctx.beginPath(); ctx.ellipse(w*cx,h*cy,w*rx,h*ry,0,0,Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle=lightenCanvas(c,38); ctx.beginPath(); ctx.ellipse(w/2,h*0.14,w*0.38,h*0.09,0,0,Math.PI*2); ctx.fill();
+  },
+};
+
+function hexToRgbStr(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+function lightenCanvas(hex,amt){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.min(255,r+amt)},${Math.min(255,g+amt)},${Math.min(255,b+amt)})`;
+}
+
+function renderHair(){
+  const canvas=document.getElementById('hairCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=220; canvas.height=310;
+  ctx.clearRect(0,0,220,310);
+  const fn=hairShapes[currentHairStyle];
+  if(fn) fn(ctx,currentColor,220,310);
+}
+
+
+
+function selectStyle(btn, style) {
+  document.querySelectorAll('#styleRow .style-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentHairStyle = style;
+  updateStyleInfo();
+  renderHair();
+}
+
+function selectColor(el, color, name) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  currentColor = color;
+  currentColorName = name;
+  updateStyleInfo();
+  renderHair();
+}
+
+function activateBtn(btn) {
+  const row = btn.closest('.styles-row');
+  if(row) row.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function updateStyleInfo() {
+  const styleName = document.querySelector('#styleRow .style-btn.active')?.textContent || currentHairStyle;
+  const el = document.getElementById('currentStyle');
+  const priceEl = document.getElementById('stylePrice');
+  if(el) el.textContent = `${styleName} · ${currentColorName}`;
+  const prices = { bob:'₹1,200–₹1,800', lob:'₹1,200–₹1,800', pixie:'₹1,000–₹1,500', bangs:'₹800–₹1,400', layers:'₹1,500–₹2,200', wolf:'₹1,500–₹2,500', buzz:'₹1,200–₹1,800', curls:'₹1,800–₹3,000' };
+  if(priceEl) priceEl.textContent = 'Estimated: ' + (prices[currentHairStyle] || '₹1,000–₹2,000');
+}
+
+// Initial render
+setTimeout(renderHair, 120);
+
+
+
+// ── MOOD BOARD ──
+const moodItems = [
+  { label:'Beach Waves', cat:'cuts',     img:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=80', tag:'Effortless' },
+  { label:'Gel Nail Art', cat:'nails',   img:'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&q=80', tag:'Art Nails' },
+  { label:'Rose Balayage', cat:'color',  img:'https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?w=400&q=80', tag:'Color' },
+  { label:'Bridal Updo', cat:'bridal',   img:'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=80', tag:'Bridal' },
+  { label:'Glow Facial', cat:'skin',     img:'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&q=80', tag:'Skin Care' },
+  { label:'Bold Dark Color', cat:'color',img:'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=400&q=80', tag:'Bold' },
+  { label:'Blonde Highlights', cat:'color',img:'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=400&q=80', tag:'Highlights' },
+  { label:'Wolf Cut Inspo', cat:'cuts',  img:'https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=400&q=80', tag:'Trending' },
+  { label:'Autumn Copper', cat:'color',  img:'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&q=80', tag:'Warm Tones' },
+  { label:'Bridal Glam', cat:'bridal',   img:'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=80', tag:'Glam' },
+  { label:'Hydra Facial', cat:'skin',    img:'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=400&q=80', tag:'Wellness' },
+  { label:'Glass Skin', cat:'skin',      img:'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&q=80', tag:'Glow' },
+  { label:'Shag Cut', cat:'cuts',        img:'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=400&q=80', tag:'Retro' },
+  { label:'Curtain Bangs', cat:'cuts',   img:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&q=80', tag:'Bangs' },
+  { label:'Scalp Ritual', cat:'skin',    img:'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=400&q=80', tag:'Treatment' },
+  { label:'Vivid Fantasy', cat:'color',  img:'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=400&q=80', tag:'Vivid' },
+  { label:'French Tip Nails', cat:'nails',img:'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&q=80', tag:'Classic Nails' },
+  { label:'Pastel Pink', cat:'color',    img:'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=80', tag:'Pastel' },
+  { label:'Long Layers', cat:'cuts',     img:'https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=400&q=80', tag:'Layers' },
+];
+
+function renderMoods(filter) {
+  const grid = document.getElementById('moodGrid');
+  grid.innerHTML = '';
+  const items = moodItems.filter(m => filter === 'all' || m.cat === filter);
+  items.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'mood-card';
+    div.innerHTML = `
+      <div class="mood-card-inner">
+        <img src="${item.img}" alt="${item.label}"
+          style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4px;transition:transform 0.6s ease;"
+          onerror="this.style.display='none'">
+        <div style="position:absolute;top:10px;left:10px;background:rgba(10,10,10,0.72);backdrop-filter:blur(6px);padding:3px 10px;border-radius:20px;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,0.3)">${item.tag}</div>
+        <div class="mood-overlay"><div class="mood-tag-inner">${item.label}</div></div>
+        <button class="save-btn" onclick="event.stopPropagation();this.textContent='♥';this.style.color='var(--rose)';this.style.borderColor='var(--rose)';showToast('✦ ${item.label} saved to your mood board!')">♡</button>
+      </div>`;
+    div.onclick = () => showToast(`"${item.label}" — tap ♡ to save to your board`);
+    grid.appendChild(div);
+  });
+}
+renderMoods('all');
+function filterMood(btn, cat) {
+  document.querySelectorAll('.mood-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMoods(cat);
+}
+
+// ── TIME SLOT SELECTION ──
+function selectTime(el) {
+  document.querySelectorAll('.time-slot:not(.busy)').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  showToast('⏰ ' + el.textContent + ' selected — complete the form to confirm.');
+}
+</script>
+</body>
+</html>
